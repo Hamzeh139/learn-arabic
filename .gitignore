@@ -1,0 +1,6 @@
+.claude/
+clips.json
+*.onnx
+*.onnx.json
+venv/
+__pycache__/

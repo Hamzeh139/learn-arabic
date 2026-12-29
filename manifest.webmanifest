@@ -1,0 +1,12 @@
+{
+  "name": "Yalla Zaatar! يلا زعتر",
+  "short_name": "Yalla Zaatar",
+  "description": "Learn Arabic letters and words with a very silly camel.",
+  "lang": "en", "dir": "auto", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#8FE0E6", "theme_color": "#C8232C", "categories": ["education", "kids", "games"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

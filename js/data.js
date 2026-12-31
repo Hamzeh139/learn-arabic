@@ -229,52 +229,56 @@
   // Letters that never hold the hand of the next letter
   const SHY = ['ا', 'د', 'ذ', 'ر', 'ز', 'و'];
 
-  // [word id, what it says, English, voice speed: small animals squeak, big ones rumble]
+  // [word id, what it says, English]. Each animal has its own voice in audio/a/
   const HABITATS = [
     { id: 'farm', ar: 'الْمَزْرَعَة', en: 'Farm', icon: '🚜', animals: [
-      ['cat', 'مِيَاوْ! مِيَاوْ!', 'Miaow! Miaow!', 1.45],
-      ['dog', 'هَوْ هَوْ!', 'Woof woof!', 1.1],
-      ['cow', 'مُووو! مُووو!', 'Moooo!', 0.72],
-      ['sheep', 'مَاعْ! مَاعْ!', 'Baaa! Baaa!', 1.25],
-      ['horse', 'هِي هِي هِي!', 'Neigh hee hee!', 1.2],
-      ['chicken', 'قَاقْ قَاقْ قَاقْ!', 'Bawk bawk bawk!', 1.4],
-      ['rooster', 'كُوكُو كُوكُو!', 'Cock-a-doodle-doo!', 1.35],
-      ['duck', 'وَاكْ وَاكْ وَاكْ!', 'Quack quack quack!', 1.5],
-      ['rabbit', 'أُحِبُّ الْجَزَر!', 'I love carrots!', 1.5],
-      ['goat', 'مِيعْ! مِيعْ!', 'Meh! Meh!', 1.3],
+      ['cat', 'مِيَاوْ! مِيَاوْ!', 'Miaow! Miaow!'],
+      ['dog', 'هَوْ هَوْ!', 'Woof woof!'],
+      ['cow', 'مُووو! مُووو!', 'Moooo!'],
+      ['sheep', 'مَاعْ! مَاعْ!', 'Baaa! Baaa!'],
+      ['horse', 'هِي هِي هِي!', 'Neigh hee hee!'],
+      ['chicken', 'قَاقْ قَاقْ قَاقْ!', 'Bawk bawk bawk!'],
+      ['rooster', 'كُوكُو كُوكُو!', 'Cock-a-doodle-doo!'],
+      ['duck', 'وَاكْ وَاكْ وَاكْ!', 'Quack quack quack!'],
+      ['rabbit', 'أُحِبُّ الْجَزَر!', 'I love carrots!'],
+      ['goat', 'مِيعْ! مِيعْ!', 'Meh! Meh!'],
     ] },
     { id: 'wild', ar: 'الْغَابَة', en: 'Wild', icon: '🌴', animals: [
-      ['lion', 'أَنَا الْمَلِك!', 'I am the king!', 0.78],
-      ['elephant', 'أَنْفِي طَوِيل!', 'My nose is long!', 0.7],
-      ['monkey', 'أُرِيدُ مَوْزَة!', 'I want a banana!', 1.45],
-      ['giraffe', 'رَقَبَتِي طَوِيلَة!', 'My neck is long!', 1.05],
-      ['wolf', 'عَوُووو! عَوُووو!', 'Awoooo!', 0.95],
-      ['bear', 'أُحِبُّ الْعَسَل!', 'I love honey!', 0.75],
-      ['camel', 'أَنَا أَجْمَلُ مِنْ زَعْتَر!', 'I am prettier than Zaatar!', 1.0],
-      ['snake', 'هِسّ! هِسّ! هِسّ!', 'Hiss hiss hiss!', 1.2],
-      ['crocodile', 'أَيْنَ فُرْشَاةُ أَسْنَانِي؟', 'Where is my toothbrush?', 0.82],
+      ['lion', 'أَنَا الْمَلِك!', 'I am the king!'],
+      ['elephant', 'أَنْفِي طَوِيل!', 'My nose is long!'],
+      ['monkey', 'أُرِيدُ مَوْزَة!', 'I want a banana!'],
+      ['giraffe', 'رَقَبَتِي طَوِيلَة!', 'My neck is long!'],
+      ['wolf', 'عَوُووو! عَوُووو!', 'Awoooo!'],
+      ['bear', 'أُحِبُّ الْعَسَل!', 'I love honey!'],
+      ['camel', 'أَنَا أَجْمَلُ مِنْ زَعْتَر!', 'I am prettier than Zaatar!'],
+      ['snake', 'هِسّ! هِسّ! هِسّ!', 'Hiss hiss hiss!'],
+      ['crocodile', 'أَيْنَ فُرْشَاةُ أَسْنَانِي؟', 'Where is my toothbrush?'],
     ] },
     { id: 'sea', ar: 'الْبَحْر', en: 'Sea', icon: '🌊', animals: [
-      ['fish', 'بُلُوبْ بُلُوبْ بُلُوبْ!', 'Blub blub blub!', 1.4],
-      ['whale', 'أَنَا لَسْتُ سَمَكَة!', 'I am NOT a fish!', 0.66],
-      ['dolphin', 'هَيَّا نَلْعَب!', 'Let’s play!', 1.5],
-      ['octopus', 'عِنْدِي ثَمَانِي أَذْرُع!', 'I have eight arms!', 1.15],
-      ['turtle', 'أَنَا سَرِيعَةٌ جِدًّا!', 'I am very fast!', 0.8],
-      ['crab', 'تِكْ تِكْ تِكْ!', 'Click click click!', 1.45],
-      ['shark', 'أَنَا لَطِيف!', 'I am nice!', 0.72],
-      ['penguin', 'الْجَوُّ بَارِد!', 'It is cold!', 1.4],
+      ['fish', 'بُلُوبْ بُلُوبْ بُلُوبْ!', 'Blub blub blub!'],
+      ['whale', 'أَنَا لَسْتُ سَمَكَة!', 'I am NOT a fish!'],
+      ['dolphin', 'هَيَّا نَلْعَب!', 'Let’s play!'],
+      ['octopus', 'عِنْدِي ثَمَانِي أَذْرُع!', 'I have eight arms!'],
+      ['turtle', 'أَنَا سَرِيعَةٌ جِدًّا!', 'I am very fast!'],
+      ['crab', 'تِكْ تِكْ تِكْ!', 'Click click click!'],
+      ['shark', 'أَنَا لَطِيف!', 'I am nice!'],
+      ['penguin', 'الْجَوُّ بَارِد!', 'It is cold!'],
     ] },
     { id: 'garden', ar: 'الْحَدِيقَة', en: 'Garden', icon: '🌷', animals: [
-      ['bee', 'زِزّ! زِزّ! زِزّ!', 'Bzz bzz bzz!', 1.5],
-      ['butterfly', 'أَنَا كُنْتُ دُودَة!', 'I used to be a worm!', 1.45],
-      ['frog', 'نَقْ نَقْ نَقْ!', 'Ribbit ribbit!', 0.95],
-      ['bird', 'زَقْ زَقْ زَقْ!', 'Tweet tweet tweet!', 1.6],
-      ['ant', 'أَنَا قَوِيَّة!', 'I am strong!', 1.6],
-      ['spider', 'أَيْنَ أَحْذِيَتِي الثَّمَانِيَة؟', 'Where are my eight shoes?', 1.3],
-      ['snail', 'أَنَا قَادِم! أَنَا قَادِم!', 'I’m coming! I’m coming!', 0.85],
-      ['owl', 'هُو هُو! هُو هُو!', 'Hoo hoo!', 0.9],
+      ['bee', 'زِزّ! زِزّ! زِزّ!', 'Bzz bzz bzz!'],
+      ['butterfly', 'أَنَا كُنْتُ دُودَة!', 'I used to be a worm!'],
+      ['frog', 'نَقْ نَقْ نَقْ!', 'Ribbit ribbit!'],
+      ['bird', 'زَقْ زَقْ زَقْ!', 'Tweet tweet tweet!'],
+      ['ant', 'أَنَا قَوِيَّة!', 'I am strong!'],
+      ['spider', 'أَيْنَ أَحْذِيَتِي الثَّمَانِيَة؟', 'Where are my eight shoes?'],
+      ['snail', 'أَنَا قَادِم! أَنَا قَادِم!', 'I’m coming! I’m coming!'],
+      ['owl', 'هُو هُو! هُو هُو!', 'Hoo hoo!'],
     ] },
   ];
+
+  // Real recordings (audio/r/). These animals make their true sound before they talk.
+  const REAL = ['cat', 'dog', 'cow', 'rooster', 'elephant', 'frog'];
+  const lineOf = id => REAL.includes(id) ? ['r/' + id, 180, 'a/' + id] : ['a/' + id];
 
   const CATEGORIES = [
     { id: 'colors', ar: 'الْأَلْوَان', en: 'Colours', icon: '🎨', words: ['red', 'blue', 'yellow', 'green', 'orangec', 'purple', 'pink', 'brown', 'black', 'white'] },
@@ -300,6 +304,11 @@
   const PHRASES = {
     hi: ['مَرْحَبًا! أَنَا زَعْتَر!', 'Hello! I am Zaatar!'],
     yalla: ['يَلَّا!', 'Let’s go!'],
+    // choosing who plays
+    b_who: ['مَنْ يَلْعَبُ مَعِي؟', 'Who is playing with me?'],
+    b_pick: ['هَيَّا نَخْتَارُ صُورَة!', 'Let’s choose a picture!'],
+    b_new: ['عِنْدِي صَدِيقٌ جَدِيد!', 'I have a new friend!'],
+    b_back: ['مَرْحَبًا! اِشْتَقْتُ إِلَيْك!', 'Hello! I missed you!'],
     // when you poke Zaatar at home
     j_hungry: ['أَنَا جَائِع!', 'I am hungry!'],
     j_tickle: ['لَا تُدَغْدِغْنِي!', 'Don’t tickle me!'],
@@ -364,7 +373,10 @@
     return out;
   }
 
-  const DATA = { WORDS, LETTERS, SHY, HABITATS, CATEGORIES, MENU, NOT_FOOD, BUILD, PHRASES, clips };
+  // Every sound file, for saving offline
+  const files = () => Object.keys(clips()).concat(REAL.map(id => 'r/' + id), 'r/burp');
+
+  const DATA = { files, lineOf, WORDS, LETTERS, SHY, HABITATS, CATEGORIES, MENU, NOT_FOOD, BUILD, PHRASES, clips };
   root.YZ = Object.assign(root.YZ || {}, { data: DATA });
   if (typeof module !== 'undefined') module.exports = DATA;
 })(typeof window !== 'undefined' ? window : globalThis);

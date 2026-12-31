@@ -1,24 +1,30 @@
-/* Start screen, home, wardrobe, sticker book, parents' corner. */
+/* Start screen, home, wardrobe, sticker book, grown-ups' corner. */
 (function (YZ) {
   'use strict';
-  const { h, rnd, pick, word, letter, icon, dateIcon, en, bar, bubble, purse, voice, sfx, go, wait, burst, centre, arNum, state } = YZ;
+  const { h, rnd, pick, word, letter, icon, dateIcon, en, bar, bubble, purse, voice, sfx, go, wait, burst, centre, arNum, state, players, crowd, face, nameOf, enter } = YZ;
   const { WORDS, LETTERS, CATEGORIES, HABITATS, PHRASES } = YZ.data;
   const logo = () => h('h1.logo', null, h('span', { lang: 'ar' }, 'يَلَّا زَعْتَر!'), h('small', { dir: 'ltr', lang: 'en' }, 'Yalla Zaatar!'));
 
   YZ.routes.start = root => {
     YZ.scene('day');
     const z = YZ.camel(); z.mood('sleep');
-    const begin = async () => {
+    const begin = async (el, then) => {
       if (YZ.started) return; YZ.started = true; voice.unlock(); sfx('boing'); z.mood('happy');
-      btn.classList.add('gone'); await wait(420);
-      const to = YZ.after && YZ.after !== '#/' ? YZ.after : ''; YZ.greet = !to;
-      if (to && location.hash !== to) location.hash = to; else YZ.render();
-      saveForOffline();
+      el.classList.add('gone'); await wait(420);
+      then(); saveForOffline();
     };
-    const btn = h('button.big.go.startbtn', { onclick: begin }, h('strong', null, 'يَلَّا!'), en('Tap to play'));
+    const fresh = el => begin(el, () => { if (location.hash === '#/who/new') YZ.render(); else location.hash = '#/who/new'; });
     root.classList.add('start');
-    root.append(logo(), h('div.sleeper', null, z, h('span.zzz', { 'aria-hidden': 'true' }, 'z', h('i', null, 'z'), h('b', null, 'z'))), btn);
-    z.el.addEventListener('click', begin);
+    root.append(logo(), h('div.sleeper', null, z, h('span.zzz', { 'aria-hidden': 'true' }, 'z', h('i', null, 'z'), h('b', null, 'z'))));
+    if (players.list().length) {
+      // friends come straight in: tap your picture
+      const all = crowd((p, el) => begin(el, () => { players.use(p.id); enter('back'); }), e => fresh(e.currentTarget));
+      root.classList.add('again'); root.append(h('div.asking', null, h('strong', null, 'مَنْ يَلْعَب؟'), en('Who is playing?')), all);
+      z.el.addEventListener('click', () => { const l = all.querySelector('.last') || all.firstChild; if (!YZ.started) YZ.wiggle(l); });
+    } else {
+      const btn = h('button.big.go.startbtn', { onclick: () => fresh(btn) }, h('strong', null, 'يَلَّا!'), en('Tap to play'));
+      root.append(btn); z.el.addEventListener('click', () => fresh(btn));
+    }
   };
 
   /* ---------- home: poke the camel, pick a place ---------- */
@@ -37,7 +43,8 @@
     gear.addEventListener('contextmenu', e => e.preventDefault());
     gear.addEventListener('keydown', e => { if (e.key === 'Enter') go('parents'); });
     gear.addEventListener('click', () => { if (!gear.classList.contains('holding')) { b.set('لِلْكِبَار', '', 'Grown-ups: press and hold'); } });
-    root.append(h('header.bar', null, gear, logo(), purse()));
+    const p = players.now(), me = p && h('button.me', { 'aria-label': `Playing: ${nameOf(p, 'en')}. Tap to change player`, onclick: () => { sfx('tap'); go('who'); } }, face(p), h('span.nm', { dir: 'auto' }, nameOf(p)));
+    root.append(h('header.bar', null, gear, logo(), me, purse()));
 
     let busy = false;
     const poke = h('button.zaatar', { 'aria-label': 'Poke Zaatar' }, z);
@@ -66,7 +73,11 @@
     root.append(h('div.homegrid', null, h('div.hero', null, b, poke), places));
     const follow = e => z.look(e.clientX, e.clientY); addEventListener('pointermove', follow, { passive: true });
     root.cleanup = () => { removeEventListener('pointermove', follow); clearTimeout(hold); };
-    if (YZ.greet) { YZ.greet = false; b.phrase('hi'); z.mood('happy', 2600); voice.say(200, 'p/hi', { who: z }); }
+    if (YZ.greet) {
+      const line = YZ.greet === 'back' ? 'b_back' : 'hi'; YZ.greet = ''; z.mood('happy', 2600); b.phrase(line);
+      if (line === 'b_back' && p.name) b.set(`مَرْحَبًا يَا \u2068${p.name}\u2069! اِشْتَقْتُ إِلَيْك!`, '', `Hello \u2068${p.name}\u2069! I missed you!`);
+      voice.say(200, 'p/' + line, { who: z });
+    }
     else b.set('يَلَّا!', '', done ? 'Where shall we go?' : 'Tap me, or pick a place!');
   };
 
@@ -102,12 +113,23 @@
   YZ.routes.parents = root => {
     YZ.scene('room'); bar(root, { ar: 'لِلْكِبَار', enT: 'For grown-ups' });
     const toggle = (key, title, text, after) => { const i = h('input', { type: 'checkbox', role: 'switch' }); i.checked = state[key]; i.addEventListener('change', () => { state[key] = i.checked; YZ.save(); if (after) after(); }); return h('label.setting', null, h('span', null, h('b', null, title), h('small', null, text)), i); };
-    const learned = Object.keys(state.letters).length, plays = Object.values(state.best).reduce((a, n) => a + n, 0);
-    const wipe = h('button.big.soft', null, h('strong', null, 'Erase progress')); let sure = false;
-    wipe.addEventListener('click', () => { if (!sure) { sure = true; wipe.firstChild.textContent = 'Tap again to erase everything'; setTimeout(() => { sure = false; if (wipe.isConnected) wipe.firstChild.textContent = 'Erase progress'; }, 4000); return; } YZ.reset(); YZ.render(); });
+    // Anything that erases needs a second tap
+    const careful = (el, text, ask, act) => { let sure = false; const say = el.firstChild || el; say.textContent = text; el.addEventListener('click', () => { if (sure) return act(); sure = true; say.textContent = ask; setTimeout(() => { sure = false; say.textContent = text; }, 4000); }); };
+    const now = players.now(), day = t => new Date(t).toDateString();
+    const when = t => day(t) === day(Date.now()) ? 'today' : day(t) === day(Date.now() - 864e5) ? 'yesterday' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    const person = p => {
+      const s = players.saved(p.id), won = Object.values(s.best).reduce((a, n) => a + n, 0), who = nameOf(p, 'en');
+      const name = h('input', { type: 'text', maxlength: 14, dir: 'auto', value: p.name, placeholder: who, 'aria-label': `Name of ${who}`, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' });
+      name.addEventListener('change', () => players.rename(p.id, name.value.trim())); name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
+      const out = h('button.small'); careful(out, 'Remove', 'Tap again to remove', () => { players.remove(p.id); if (players.now()) YZ.render(); else go('who'); });
+      return h('div.person', null, face(p), h('div', null, name, h('small', null, `${Object.keys(s.letters).length} of 28 letters. ${won} ${won === 1 ? 'game' : 'games'} won. ${s.dates} dates. ` + (p === now ? 'Playing now.' : `Last played ${when(p.seen)}.`))), out);
+    };
+    const wipe = h('button.big.soft', null, h('strong')); careful(wipe, `Start ${now ? nameOf(now, 'en') : 'this player'} again from zero`, 'Tap again to erase their progress', () => { YZ.reset(); YZ.render(); });
     const group = (title, ids) => h('details', null, h('summary', null, title), h('div.wordlist', null, ids.map(([clip, ar, e]) => h('button', { onclick: () => voice.say(clip) }, h('span.naskh', null, ar), h('span', { dir: 'ltr' }, e)))));
     root.append(h('div.parents', { dir: 'ltr', lang: 'en' },
-      h('section', null, h('h2', null, 'Progress'), h('p', null, `${learned} of 28 letters finished. ${plays} ${plays === 1 ? 'game' : 'games'} won. ${state.dates} dates to spend.`)),
+      h('section', null, h('h2', null, 'Who plays here'), h('p', null, 'Each child has their own letters, dates and stickers. Names and progress are saved only on this device, and nobody else can see them.'),
+        h('div.people', null, players.list().map(person)), h('button.small', { onclick: () => { sfx('tap'); go('who/new'); } }, 'Add a player'),
+        h('p.tip', null, h('b', null, 'On an iPad or iPhone: '), 'Safari can forget players after about a week without playing. To keep them, tap Share, then “Add to Home Screen”, and always play from that icon.')),
       h('section', null, h('h2', null, 'Settings'),
         toggle('en', 'English help', 'Small English words under the Arabic. Turn off for Arabic only.', () => document.body.classList.toggle('no-en', !state.en)),
         toggle('sfx', 'Funny noises', 'Burps, pops and raspberries. The Arabic voice always stays on.')),
@@ -115,9 +137,9 @@
         group('Letters', LETTERS.map(l => ['l/' + l[0], l[1] + '  ' + l[2], l[3]])),
         group('Animals', [].concat(...HABITATS.map(x => x.animals)).map(a => ['w/' + a[0], WORDS[a[0]][0], WORDS[a[0]][2]])),
         CATEGORIES.map(c => group(c.en, c.words.map(w => ['w/' + w, WORDS[w][0], WORDS[w][2]])))),
-      h('section', null, h('h2', null, 'Good to know'), h('p', null, 'Learning Arabic takes little and often: one letter a day is plenty. There are no ads, accounts or tracking, and progress is saved only on this device.'),
+      h('section', null, h('h2', null, 'Good to know'), h('p', null, 'Learning Arabic takes little and often: one letter a day is plenty. There are no ads, accounts or tracking.'),
         h('p', null, 'On a phone or tablet, choose “Add to Home Screen” in the browser menu to play like an app, even offline.'), wipe),
-      h('section.credits', null, h('p', null, 'Voice made with Piper using the ClArTTS voice (CC BY 4.0). Letters set in Noto Naskh Arabic and Noto Kufi Arabic (SIL Open Font License).'))));
+      h('section.credits', null, h('p', null, 'Voices made with VoxCPM2 (Apache 2.0), checked by a listening program. Letters set in Noto Naskh Arabic and Noto Kufi Arabic (SIL Open Font License).'), h('p', null, 'Real recordings from Wikimedia Commons, trimmed and evened out: cat by George Miquilena (CC0), dog by Amada44 (CC BY-SA 3.0), cow and frog by MichaeltheFox8621 (CC BY-SA 4.0), rooster by alys and burp by ezwa (public domain), elephant by தகவலுழவன் (CC0).'))));
   };
 
   /* ---------- keep a copy of everything for offline play ---------- */
@@ -126,8 +148,8 @@
     if (navigator.connection && navigator.connection.saveData) return;
     navigator.serviceWorker.ready.then(async () => {
       await wait(6000);
-      const c = await caches.open('zaatar-sounds-1');
-      for (const id of Object.keys(YZ.data.clips())) { const u = 'audio/' + id + '.mp3'; if (!await c.match(u)) { try { await c.add(u); } catch (e) { return; } await wait(25); } }
+      const c = await caches.open('zaatar-sounds-2');
+      for (const id of YZ.data.files()) { const u = voice.url(id); if (!await c.match(u)) { try { await c.add(u); } catch (e) { return; } await wait(25); } }
     }).catch(() => {});
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});

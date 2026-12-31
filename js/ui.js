@@ -3,14 +3,36 @@
   'use strict';
   const { WORDS, LETTERS, PHRASES } = YZ.data;
 
-  /* ---------- saved progress (stays on this device) ---------- */
-  const KEY = 'yalla-zaatar-1';
+  /* ---------- saved progress: one set for each player, and it never leaves this device ---------- */
+  const KEY = 'yalla-zaatar-1', WHO = 'yalla-zaatar-players', memory = {};
   const fresh = () => ({ dates: 0, letters: {}, owned: [], wear: {}, best: {}, en: true, sfx: true });
-  let state;
-  try { state = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { state = fresh(); }
+  // If the browser refuses to save (private mode), it is still remembered until the page closes
+  function read(key, other) { let v = memory[key]; try { v = localStorage.getItem(key) || v; } catch (e) { /* not allowed */ } try { return JSON.parse(v) || other; } catch (e) { return other; } }
+  function write(key, v) { memory[key] = JSON.stringify(v); try { localStorage.setItem(key, memory[key]); } catch (e) { /* not allowed */ } }
+  function forget(key) { delete memory[key]; try { localStorage.removeItem(key); } catch (e) { /* not allowed */ } }
+  const who = read(WHO, { list: [], now: '' });
+  const slot = id => id ? KEY + '-' + id : KEY; // plain KEY: progress from before the game knew its players
+  const state = Object.assign(fresh(), read(slot(who.now), {}));
+  const become = s => { for (const k in state) delete state[k]; Object.assign(state, fresh(), s); };
   YZ.state = state;
-  YZ.save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: play without saving */ } };
-  YZ.reset = () => { const keep = { en: state.en, sfx: state.sfx }; Object.assign(state, fresh(), keep); YZ.save(); };
+  YZ.save = () => write(slot(who.now), state);
+  YZ.reset = () => { become({ en: state.en, sfx: state.sfx }); YZ.save(); };
+  const players = {
+    list: () => who.list,
+    now: () => who.list.find(p => p.id === who.now) || null,
+    saved: id => id === who.now ? state : Object.assign(fresh(), read(slot(id), {})),
+    use(id) { who.now = id; players.now().seen = Date.now(); write(WHO, who); become(read(slot(id), {})); },
+    // The first player keeps whatever was collected before. Everyone after starts fresh, with the same settings.
+    add(name, pic) {
+      const id = Date.now().toString(36), start = who.list.length ? { en: state.en, sfx: state.sfx } : { ...state };
+      who.list.push({ id, name, pic, since: Date.now() }); write(slot(id), start); forget(KEY); players.use(id);
+      // Ask an iPad or iPhone to hold on to it. Other browsers would show a question, so they are left alone.
+      if ('standalone' in navigator && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    },
+    rename(id, name) { who.list.find(p => p.id === id).name = name; write(WHO, who); },
+    remove(id) { who.list = who.list.filter(p => p.id !== id); if (who.now === id) { become({ en: state.en, sfx: state.sfx }); who.now = ''; } write(WHO, who); forget(slot(id)); },
+  };
+  YZ.players = players;
 
   /* ---------- small helpers ---------- */
   function h(tag, props, ...kids) {

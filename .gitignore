@@ -4,3 +4,6 @@ clips.json
 *.onnx.json
 venv/
 __pycache__/
+voice-samples*
+models/
+takes/

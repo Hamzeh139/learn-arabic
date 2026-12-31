@@ -1,6 +1,6 @@
 // Lets the game open without internet after the first visit.
-const APP = 'zaatar-app-1', SOUNDS = 'zaatar-sounds-1';
-const CORE = ['./', 'index.html', 'css/style.css', 'js/data.js', 'js/audio.js', 'js/ui.js', 'js/camel.js', 'js/strokes.js', 'js/letters.js', 'js/games.js', 'js/words.js', 'js/main.js', 'fonts/NotoNaskhArabic-Bold.ttf', 'fonts/NotoKufiArabic-Bold.ttf', 'manifest.webmanifest', 'img/icon-192.png'];
+const APP = 'zaatar-app-2', SOUNDS = 'zaatar-sounds-2';
+const CORE = ['./', 'index.html', 'css/style.css', 'js/data.js', 'js/audio.js', 'js/ui.js', 'js/camel.js', 'js/strokes.js', 'js/letters.js', 'js/games.js', 'js/words.js', 'js/players.js', 'js/main.js', 'fonts/NotoNaskhArabic-Bold.ttf', 'fonts/NotoKufiArabic-Bold.ttf', 'manifest.webmanifest', 'img/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('zaatar-') && k !== APP && k !== SOUNDS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

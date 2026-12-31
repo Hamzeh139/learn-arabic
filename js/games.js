@@ -197,7 +197,7 @@
     },
     who(stage, live, finish) {
       const all = [].concat(...HABITATS.map(x => x.animals)), ids = all.map(a => a[0]);
-      const rounds = shuffle(all).slice(0, 5).map(a => ({ answer: a[0], line: a, ask: ['a/' + a[0], { rate: a[3] }], options: YZ.optionsFor(a[0], ids, 4) }));
+      const rounds = shuffle(all).slice(0, 5).map(a => ({ answer: a[0], line: a, ask: YZ.data.lineOf(a[0]), options: YZ.optionsFor(a[0], ids, 4) }));
       return YZ.quiz(stage, { live, rounds, label: ['مَنْ قَالَ هَذَا؟', 'Who said that?'], show: (b, R) => b.set(R.line[1], '', R.line[2]), done: finish });
     },
     memory(stage, live, finish) {

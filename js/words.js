@@ -29,14 +29,14 @@
     b.set(H.ar, '', 'Tap an animal. Tap it again for a surprise!');
     const tabs = h('div.tabs', { role: 'tablist' }, HABITATS.map(x => h('button.tab', { role: 'tab', 'aria-selected': String(x === H), 'aria-label': x.en, onclick: () => { sfx('tap'); go('animals/' + x.id); } }, h('span', { 'aria-hidden': 'true' }, x.icon), en(x.en))));
     let last = null;
-    const field = h('div.field', null, H.animals.map(([a, line, lineEn, rate], i) => {
+    const field = h('div.field', null, H.animals.map(([a, line, lineEn], i) => {
       const w = word(a);
       const el = h('button.animal', { 'aria-label': w.en, style: { '--d': (i * 0.37 % 2.4) + 's', '--y': [0, 18, -8, 12, -14][i % 5] + 'px' } }, picture(w), h('span.naskh', null, w.ar));
       el.addEventListener('click', () => {
         const again = last === a; last = again ? null : a;
         [...field.children].forEach(c => c.classList.toggle('on', c === el));
         z.look(...centre(el));
-        if (again) { b.set(line, '', lineEn); sfx('boing'); el.querySelector('.pic').animate([{ transform: 'none' }, { transform: 'scale(1.5) rotate(-14deg)' }, { transform: 'scale(1.5) rotate(14deg)' }, { transform: 'scale(1.4) rotate(-8deg)' }, { transform: 'none' }], { duration: 900 }); z.mood('happy', 1400); voice.say('a/' + a, { rate }); }
+        if (again) { b.set(line, '', lineEn); sfx('boing'); el.querySelector('.pic').animate([{ transform: 'none' }, { transform: 'scale(1.5) rotate(-14deg)' }, { transform: 'scale(1.5) rotate(14deg)' }, { transform: 'scale(1.4) rotate(-8deg)' }, { transform: 'none' }], { duration: 900 }); z.mood('happy', 1400); voice.say(...YZ.data.lineOf(a)); }
         else { b.set(w.ar, w.tr, w.en); sfx('pop'); wiggle(el); voice.say('w/' + a); }
       });
       return el;
